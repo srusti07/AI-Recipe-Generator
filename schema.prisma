@@ -1,0 +1,66 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String?   @unique
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("USER") // USER, ADMIN
+  tier          String    @default("FREE") // FREE, PREMIUM
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  preferences   UserPreference?
+  recipes       Recipe[]
+  mealPlans     MealPlan[]
+}
+
+model UserPreference {
+  id            String    @id @default(cuid())
+  userId        String    @unique
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  diet          String?   // Vegan, Keto, etc.
+  allergies     String?   // JSON array string
+  skillLevel    String?   // Beginner, Intermediate, Advanced
+}
+
+model Recipe {
+  id            String    @id @default(cuid())
+  title         String
+  description   String?
+  imageUrl      String?
+  prepTime      Int       // in minutes
+  cookTime      Int       // in minutes
+  servings      Int
+  ingredients   String    // JSON array string
+  steps         String    // JSON array string
+  calories      Int?
+  protein       Float?
+  carbs         Float?
+  fat           Float?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+  
+  userId        String?
+  user          User?     @relation(fields: [userId], references: [id])
+}
+
+model MealPlan {
+  id            String    @id @default(cuid())
+  userId        String
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  weekStartDate DateTime
+  planData      String    // JSON payload of meals for the week
+  createdAt     DateTime  @default(now())
+}
